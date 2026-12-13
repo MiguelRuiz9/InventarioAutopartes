@@ -1,0 +1,11 @@
+@model string
+@{
+    var color = Model switch
+    {
+        "PENDIENTE" => "bg-warning text-dark",
+        "APROBADO" => "bg-success",
+        "RECHAZADO" => "bg-danger",
+        _ => "bg-primary"
+    };
+}
+<span class="badge @color">@Model</span>

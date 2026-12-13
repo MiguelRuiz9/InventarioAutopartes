@@ -1,0 +1,30 @@
+@model List<Producto>
+@{
+    ViewData["Title"] = "Productos con stock bajo";
+}
+
+<div class="card">
+    <table class="table mb-0">
+        <thead>
+            <tr><th>Código</th><th>Producto</th><th>Categoría</th><th class="text-center">Stock</th><th class="text-center">Mínimo</th><th class="text-center">Por reponer</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Codigo</td>
+                    <td>@p.Nombre</td>
+                    <td>@p.Categoria</td>
+                    <td class="text-center"><span class="badge bg-danger">@p.Stock</span></td>
+                    <td class="text-center">@p.StockMinimo</td>
+                    <td class="text-center"><b>@(p.StockMinimo * 2 - p.Stock)</b></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (Model.Count == 0)
+    {
+        <p class="text-center text-muted p-3 m-0">No hay productos con stock bajo.</p>
+    }
+</div>
+<small class="text-muted">"Por reponer" sugiere la cantidad para llegar al doble del stock mínimo.</small>

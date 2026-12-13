@@ -1,0 +1,51 @@
+@model List<Kardex>
+@{
+    ViewData["Title"] = "Kardex";
+    var producto = ViewBag.Producto as Producto;
+    int? productoId = ViewBag.ProductoId;
+}
+
+<form method="get" class="d-flex gap-2 mb-3 no-imprimir">
+    <select name="productoId" class="form-select w-auto" onchange="this.form.submit()">
+        <option value="">-- Seleccione un producto --</option>
+        @foreach (var p in (List<Producto>)ViewBag.Productos)
+        {
+            if (p.ProductoId == productoId)
+            {
+                <option value="@p.ProductoId" selected>@p.Codigo - @p.Nombre</option>
+            }
+            else
+            {
+                <option value="@p.ProductoId">@p.Codigo - @p.Nombre</option>
+            }
+        }
+    </select>
+</form>
+
+@if (producto != null)
+{
+    <div class="card">
+        <div class="card-header bg-white">
+            <b>@producto.Codigo - @producto.Nombre</b> · Stock actual: <b>@producto.Stock</b> · Mínimo: @producto.StockMinimo
+        </div>
+        <table class="table mb-0">
+            <thead>
+                <tr><th>Fecha</th><th>Documento</th><th>Proveedor / Destino</th><th class="text-center">Entrada</th><th class="text-center">Salida</th><th class="text-center">Saldo</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var k in Model)
+                {
+                    <tr>
+                        <td>@k.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@k.Numero</td>
+                        <td>@k.Referencia</td>
+                        <td class="text-center text-success">@(k.Entrada > 0 ? k.Entrada.ToString() : "")</td>
+                        <td class="text-center text-danger">@(k.Salida > 0 ? k.Salida.ToString() : "")</td>
+                        <td class="text-center"><b>@k.Saldo</b></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <button onclick="window.print()" class="btn btn-outline-secondary mt-3 no-imprimir"><i class="bi bi-printer"></i> Imprimir</button>
+}

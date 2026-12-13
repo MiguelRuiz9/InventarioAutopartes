@@ -1,0 +1,27 @@
+@model CategoriaVm
+@{
+    ViewData["Title"] = Model.CategoriaId == 0 ? "Nueva categoría" : "Editar categoría";
+}
+
+<div class="card col-lg-6">
+    <div class="card-body">
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        <form asp-action="Guardar" method="post">
+            <input type="hidden" asp-for="CategoriaId" />
+            <div class="mb-3">
+                <label asp-for="Nombre" class="form-label"></label>
+                <input asp-for="Nombre" class="form-control" />
+                <span asp-validation-for="Nombre" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-naranja">Guardar</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

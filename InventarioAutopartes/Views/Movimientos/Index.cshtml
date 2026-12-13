@@ -1,0 +1,41 @@
+@model List<Movimiento>
+@{
+    ViewData["Title"] = "Movimientos";
+    string tipo = ViewBag.Tipo ?? "";
+    string estado = ViewBag.Estado ?? "";
+}
+
+<!-- Filtros -->
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-sm @(tipo == "" && estado == "" ? "btn-dark" : "btn-outline-dark")">Todos</a>
+    <a asp-action="Index" asp-route-tipo="INGRESO" class="btn btn-sm @(tipo == "INGRESO" ? "btn-dark" : "btn-outline-dark")">Ingresos</a>
+    <a asp-action="Index" asp-route-tipo="SALIDA" class="btn btn-sm @(tipo == "SALIDA" ? "btn-dark" : "btn-outline-dark")">Salidas</a>
+    <a asp-action="Index" asp-route-estado="PENDIENTE" class="btn btn-sm @(estado == "PENDIENTE" ? "btn-dark" : "btn-outline-dark")">Pendientes</a>
+</div>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>Número</th><th>Tipo</th><th>Fecha</th><th>Proveedor / Destino</th><th class="text-center">Unidades</th><th>Registrado por</th><th>Estado</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td>@m.Numero</td>
+                    <td>@m.Tipo</td>
+                    <td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@(m.Tipo == "INGRESO" ? m.Proveedor : m.Destino)</td>
+                    <td class="text-center">@m.TotalUnidades</td>
+                    <td>@m.Usuario</td>
+                    <td><partial name="_Estado" model="m.Estado" /></td>
+                    <td><a asp-action="Detalle" asp-route-id="@m.MovimientoId" class="btn btn-sm btn-outline-secondary">Ver</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (Model.Count == 0)
+    {
+        <p class="text-center text-muted p-3 m-0">No hay movimientos.</p>
+    }
+</div>

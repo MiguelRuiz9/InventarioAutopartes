@@ -1,0 +1,72 @@
+@{
+    ViewData["Title"] = "Inicio";
+    var r = (Resumen)ViewBag.Resumen;
+    var stockBajo = (List<Producto>)ViewBag.StockBajo;
+    var movimientos = (List<Movimiento>)ViewBag.Movimientos;
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card panel"><div class="card-body">
+            <small class="text-muted">Productos</small>
+            <h2>@r.TotalProductos</h2>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card panel"><div class="card-body">
+            <small class="text-muted">Valor del inventario</small>
+            <h2>S/ @r.ValorInventario.ToString("N2")</h2>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card panel"><div class="card-body">
+            <small class="text-muted">Con stock bajo</small>
+            <h2 class="text-danger">@r.StockBajo</h2>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card panel"><div class="card-body">
+            <small class="text-muted">Salidas por aprobar</small>
+            <h2 class="text-warning">@r.SalidasPendientes</h2>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white"><b>Productos por reponer</b></div>
+            <table class="table mb-0">
+                <thead><tr><th>Producto</th><th class="text-center">Stock</th><th class="text-center">Mínimo</th></tr></thead>
+                <tbody>
+                    @foreach (var p in stockBajo)
+                    {
+                        <tr>
+                            <td>@p.Codigo - @p.Nombre</td>
+                            <td class="text-center"><span class="badge bg-danger">@p.Stock</span></td>
+                            <td class="text-center">@p.StockMinimo</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header bg-white"><b>Últimos movimientos</b></div>
+            <table class="table mb-0">
+                <thead><tr><th>Número</th><th>Fecha</th><th>Estado</th></tr></thead>
+                <tbody>
+                    @foreach (var m in movimientos)
+                    {
+                        <tr>
+                            <td><a asp-controller="Movimientos" asp-action="Detalle" asp-route-id="@m.MovimientoId">@m.Numero</a></td>
+                            <td>@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td><partial name="_Estado" model="m.Estado" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,96 @@
+/* Estilos del sistema (complementan a Bootstrap) */
+body {
+    background-color: #f4f6f9;
+}
+
+/* Menú lateral */
+.sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background-color: #1f2933;
+}
+
+.sidebar .marca {
+    color: #fff;
+    font-weight: bold;
+    font-size: 1.2rem;
+    padding: 1.2rem 1rem;
+    border-bottom: 1px solid #323f4b;
+}
+
+.sidebar .marca i {
+    color: #f57c00;
+}
+
+.sidebar .titulo {
+    color: #7b8794;
+    font-size: .75rem;
+    text-transform: uppercase;
+    padding: 1rem 1rem .3rem;
+}
+
+.sidebar .nav-link {
+    color: #cbd2d9;
+    padding: .5rem 1rem;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    color: #fff;
+    background-color: #323f4b;
+    border-left: 3px solid #f57c00;
+}
+
+.sidebar .nav-link i {
+    margin-right: .5rem;
+}
+
+/* Contenido */
+.contenido {
+    flex: 1;
+    padding: 1.5rem;
+}
+
+.card {
+    border: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .08);
+}
+
+/* Tarjetas del panel de inicio */
+.panel {
+    border-left: 4px solid #f57c00;
+}
+
+.panel h2 {
+    font-weight: bold;
+    margin: 0;
+}
+
+/* Botón principal naranja */
+.btn-naranja {
+    background-color: #f57c00;
+    color: #fff;
+}
+
+.btn-naranja:hover {
+    background-color: #e06c00;
+    color: #fff;
+}
+
+/* Login */
+.login {
+    max-width: 380px;
+    margin: 8vh auto;
+}
+
+/* Al imprimir solo se ve el documento */
+@media print {
+    .sidebar, .no-imprimir {
+        display: none !important;
+    }
+}
+
+.login .logo {
+    font-size: 3rem;
+    color: #f57c00;
+}

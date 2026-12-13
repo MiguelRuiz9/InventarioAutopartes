@@ -1,0 +1,51 @@
+@model List<Producto>
+@{
+    ViewData["Title"] = "Productos";
+    var puedeEditar = User.IsInRole("Administrador") || User.IsInRole("JefeAlmacen");
+}
+
+<div class="d-flex justify-content-between mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Código, nombre o marca" />
+        <button class="btn btn-secondary"><i class="bi bi-search"></i></button>
+    </form>
+    @if (puedeEditar)
+    {
+        <a asp-action="Crear" class="btn btn-naranja"><i class="bi bi-plus"></i> Nuevo producto</a>
+    }
+</div>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Marca</th><th class="text-end">Precio</th><th class="text-center">Stock</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Codigo</td>
+                    <td>@p.Nombre</td>
+                    <td>@p.Categoria</td>
+                    <td>@p.Marca</td>
+                    <td class="text-end">S/ @p.Precio.ToString("N2")</td>
+                    <td class="text-center">
+                        <span class="badge @(p.StockBajo ? "bg-danger" : "bg-success")">@p.Stock</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a asp-controller="Reportes" asp-action="Kardex" asp-route-productoId="@p.ProductoId" class="btn btn-sm btn-outline-secondary" title="Kardex"><i class="bi bi-journal-text"></i></a>
+                        @if (puedeEditar)
+                        {
+                            <a asp-action="Editar" asp-route-id="@p.ProductoId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <form asp-action="Eliminar" asp-route-id="@p.ProductoId" method="post" class="d-inline"
+                                  onsubmit="return confirm('¿Eliminar el producto?')">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+<small class="text-muted">En rojo: productos con stock igual o menor al mínimo.</small>

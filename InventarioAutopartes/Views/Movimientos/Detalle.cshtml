@@ -1,0 +1,88 @@
+@model Movimiento
+@{
+    ViewData["Title"] = (Model.Tipo == "INGRESO" ? "Nota de ingreso " : "Nota de salida ") + Model.Numero;
+    var puedeAprobar = (User.IsInRole("Administrador") || User.IsInRole("JefeAlmacen")) && Model.Estado == "PENDIENTE";
+}
+
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between">
+            <div>
+                <h5>Comercial Autopartes S.A.C.</h5>
+                <h4>@(Model.Tipo == "INGRESO" ? "NOTA DE INGRESO" : "NOTA DE SALIDA") @Model.Numero</h4>
+            </div>
+            <div><partial name="_Estado" model="Model.Estado" /></div>
+        </div>
+        <hr />
+        <div class="row">
+            <div class="col-md-4"><b>Fecha:</b> @Model.Fecha.ToString("dd/MM/yyyy HH:mm")</div>
+            @if (Model.Tipo == "INGRESO")
+            {
+                <div class="col-md-4"><b>Proveedor:</b> @Model.Proveedor</div>
+                <div class="col-md-4"><b>Guía / factura:</b> @Model.Documento</div>
+            }
+            else
+            {
+                <div class="col-md-8"><b>Destino:</b> @Model.Destino</div>
+            }
+            <div class="col-md-4 mt-2"><b>Registrado por:</b> @Model.Usuario</div>
+            @if (Model.AprobadoPor != null)
+            {
+                <div class="col-md-8 mt-2">
+                    <b>@(Model.Estado == "APROBADO" ? "Aprobado" : "Rechazado") por:</b> @Model.AprobadoPor
+                    (@Model.FechaAprobacion?.ToString("dd/MM/yyyy HH:mm"))
+                </div>
+            }
+            @if (Model.MotivoRechazo != null)
+            {
+                <div class="col-12 mt-2 text-danger"><b>Motivo del rechazo:</b> @Model.MotivoRechazo</div>
+            }
+            @if (Model.Observacion != null)
+            {
+                <div class="col-12 mt-2"><b>Observación:</b> @Model.Observacion</div>
+            }
+        </div>
+    </div>
+
+    <table class="table mb-0">
+        <thead><tr><th>Código</th><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th></tr></thead>
+        <tbody>
+            @foreach (var d in Model.Detalle)
+            {
+                <tr>
+                    <td>@d.Codigo</td>
+                    <td>@d.Producto</td>
+                    <td class="text-end">@d.Cantidad</td>
+                    <td class="text-end">@d.Precio.ToString("N2")</td>
+                    <td class="text-end">@d.Subtotal.ToString("N2")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr><th colspan="4" class="text-end">Total S/</th><th class="text-end">@Model.Detalle.Sum(d => d.Subtotal).ToString("N2")</th></tr>
+        </tfoot>
+    </table>
+</div>
+
+<div class="no-imprimir">
+    @if (puedeAprobar)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6>Revisión del Jefe de Almacén</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                    <form asp-action="Aprobar" asp-route-id="@Model.MovimientoId" method="post"
+                          onsubmit="return confirm('¿Aprobar la salida? Se descontará el stock.')">
+                        <button class="btn btn-success"><i class="bi bi-check-lg"></i> Aprobar</button>
+                    </form>
+                    <form asp-action="Rechazar" asp-route-id="@Model.MovimientoId" method="post" class="d-flex gap-2">
+                        <input name="motivo" class="form-control" placeholder="Motivo del rechazo" required maxlength="200" />
+                        <button class="btn btn-outline-danger">Rechazar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    <button onclick="window.print()" class="btn btn-outline-secondary"><i class="bi bi-printer"></i> Imprimir</button>
+    <a asp-action="Index" class="btn btn-secondary">Volver</a>
+</div>

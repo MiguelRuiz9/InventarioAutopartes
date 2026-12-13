@@ -1,0 +1,92 @@
+@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    string Activo(string c, string? a = null) => c == controlador && (a == null || a == accion) ? "active" : "";
+
+    var esAdmin = User.IsInRole("Administrador");
+    var esJefe = User.IsInRole("JefeAlmacen");
+    var esAlmacenero = User.IsInRole("Almacenero");
+    var perfil = esAdmin ? "Administrador" : esJefe ? "Jefe de Almacén" : "Almacenero";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Comercial Autopartes</title>
+    <link rel="icon" href="~/favicon.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="d-flex">
+
+        <!-- Menú lateral: cada perfil ve solo sus opciones -->
+        <nav class="sidebar">
+            <div class="marca"><i class="bi bi-gear-fill"></i> Autopartes</div>
+
+            <ul class="nav flex-column">
+                <li><a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index"><i class="bi bi-house"></i>Inicio</a></li>
+
+                <li class="titulo">Almacén</li>
+                @if (esAdmin || esAlmacenero)
+                {
+                    <li><a class="nav-link @Activo("Movimientos", "Ingreso")" asp-controller="Movimientos" asp-action="Ingreso"><i class="bi bi-box-arrow-in-down"></i>Nota de ingreso</a></li>
+                    <li><a class="nav-link @Activo("Movimientos", "Salida")" asp-controller="Movimientos" asp-action="Salida"><i class="bi bi-box-arrow-up"></i>Nota de salida</a></li>
+                }
+                @if (esAdmin || esJefe)
+                {
+                    <li><a class="nav-link" asp-controller="Movimientos" asp-action="Index" asp-route-estado="PENDIENTE"><i class="bi bi-hourglass-split"></i>Salidas por aprobar</a></li>
+                }
+                <li><a class="nav-link @Activo("Movimientos", "Index")" asp-controller="Movimientos" asp-action="Index"><i class="bi bi-arrow-left-right"></i>Movimientos</a></li>
+                <li><a class="nav-link @Activo("Productos")" asp-controller="Productos" asp-action="Index"><i class="bi bi-box-seam"></i>Productos</a></li>
+
+                @if (esAdmin || esJefe)
+                {
+                    <li class="titulo">Mantenimientos</li>
+                    <li><a class="nav-link @Activo("Categorias")" asp-controller="Categorias" asp-action="Index"><i class="bi bi-tags"></i>Categorías</a></li>
+                    <li><a class="nav-link @Activo("Proveedores")" asp-controller="Proveedores" asp-action="Index"><i class="bi bi-truck"></i>Proveedores</a></li>
+                }
+                @if (esAdmin)
+                {
+                    <li><a class="nav-link @Activo("Usuarios")" asp-controller="Usuarios" asp-action="Index"><i class="bi bi-people"></i>Usuarios</a></li>
+                }
+
+                <li class="titulo">Reportes</li>
+                <li><a class="nav-link @Activo("Reportes", "Kardex")" asp-controller="Reportes" asp-action="Kardex"><i class="bi bi-journal-text"></i>Kardex</a></li>
+                <li><a class="nav-link @Activo("Reportes", "StockBajo")" asp-controller="Reportes" asp-action="StockBajo"><i class="bi bi-exclamation-triangle"></i>Stock bajo</a></li>
+            </ul>
+        </nav>
+
+        <div class="contenido">
+            <!-- Barra superior con el usuario -->
+            <div class="d-flex justify-content-between align-items-center mb-4 no-imprimir">
+                <h4 class="m-0">@ViewData["Title"]</h4>
+                <div class="d-flex align-items-center gap-3">
+                    <span><i class="bi bi-person-circle"></i> @User.Identity?.Name <small class="text-muted">(@perfil)</small></span>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="btn btn-sm btn-outline-secondary"><i class="bi bi-box-arrow-right"></i> Salir</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Mensajes después de guardar o eliminar -->
+            @if (TempData["Ok"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">@TempData["Ok"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">@TempData["Error"]<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            }
+
+            @RenderBody()
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

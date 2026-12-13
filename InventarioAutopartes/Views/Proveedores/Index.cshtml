@@ -1,0 +1,32 @@
+@model List<Proveedor>
+@{
+    ViewData["Title"] = "Proveedores";
+}
+
+<a asp-action="Crear" class="btn btn-naranja mb-3"><i class="bi bi-plus"></i> Nuevo proveedor</a>
+
+<div class="card">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr><th>RUC</th><th>Razón social</th><th>Teléfono</th><th>Correo</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.Ruc</td>
+                    <td>@p.RazonSocial</td>
+                    <td>@p.Telefono</td>
+                    <td>@p.Correo</td>
+                    <td class="text-end">
+                        <a asp-action="Editar" asp-route-id="@p.ProveedorId" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                        <form asp-action="Eliminar" asp-route-id="@p.ProveedorId" method="post" class="d-inline"
+                              onsubmit="return confirm('¿Eliminar el proveedor?')">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,42 @@
+@model ProveedorVm
+@{
+    ViewData["Title"] = Model.ProveedorId == 0 ? "Nuevo proveedor" : "Editar proveedor";
+}
+
+<div class="card col-lg-6">
+    <div class="card-body">
+        @if (ViewBag.Error != null)
+        {
+            <div class="alert alert-danger">@ViewBag.Error</div>
+        }
+        <form asp-action="Guardar" method="post">
+            <input type="hidden" asp-for="ProveedorId" />
+            <div class="mb-3">
+                <label asp-for="Ruc" class="form-label"></label>
+                <input asp-for="Ruc" class="form-control" maxlength="11" />
+                <span asp-validation-for="Ruc" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="RazonSocial" class="form-label"></label>
+                <input asp-for="RazonSocial" class="form-control" />
+                <span asp-validation-for="RazonSocial" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Telefono" class="form-label"></label>
+                <input asp-for="Telefono" class="form-control" />
+                <span asp-validation-for="Telefono" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Correo" class="form-label"></label>
+                <input asp-for="Correo" class="form-control" />
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-naranja">Guardar</button>
+            <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

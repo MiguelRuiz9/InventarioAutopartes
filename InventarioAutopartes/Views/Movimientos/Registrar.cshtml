@@ -1,0 +1,92 @@
+@{
+    string tipo = ViewBag.Tipo;
+    ViewData["Title"] = tipo == "INGRESO" ? "Nueva nota de ingreso" : "Nueva nota de salida";
+}
+
+@Html.AntiForgeryToken()
+<input type="hidden" id="tipo" value="@tipo" />
+
+<div class="row g-3">
+    <!-- Datos de la nota -->
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header bg-white"><b>Datos de la nota</b></div>
+            <div class="card-body">
+                @if (tipo == "INGRESO")
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Proveedor</label>
+                        <select id="proveedor" class="form-select">
+                            <option value="">-- Seleccione --</option>
+                            @foreach (var p in (List<Proveedor>)ViewBag.Proveedores)
+                            {
+                                <option value="@p.ProveedorId">@p.RazonSocial</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Guía o factura</label>
+                        <input id="documento" class="form-control" maxlength="30" />
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Destino (taller, sucursal o área)</label>
+                        <input id="destino" class="form-control" maxlength="100" />
+                    </div>
+                    <div class="alert alert-warning small">La salida quedará <b>pendiente</b> hasta que el Jefe de Almacén la apruebe.</div>
+                }
+                <div class="mb-3">
+                    <label class="form-label">Observación</label>
+                    <textarea id="observacion" class="form-control" rows="2" maxlength="200"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Productos (carrito) -->
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header bg-white"><b>Productos</b></div>
+            <div class="card-body">
+                <div class="row g-2 align-items-end mb-3">
+                    <div class="col-md-5">
+                        <label class="form-label">Producto</label>
+                        <select id="producto" class="form-select">
+                            <option value="">Cargando productos...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Stock</label>
+                        <input id="stock" class="form-control" readonly />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Cantidad</label>
+                        <input id="cantidad" type="number" min="1" value="1" class="form-control" />
+                    </div>
+                    <div class="col-md-3">
+                        <button type="button" id="btnAgregar" class="btn btn-dark w-100"><i class="bi bi-plus"></i> Agregar</button>
+                    </div>
+                </div>
+
+                <table class="table" id="tablaDetalle">
+                    <thead>
+                        <tr><th>Código</th><th>Producto</th><th class="text-end">Cantidad</th><th class="text-end">Precio</th><th class="text-end">Subtotal</th><th></th></tr>
+                    </thead>
+                    <tbody></tbody>
+                    <tfoot>
+                        <tr><th colspan="4" class="text-end">Total S/</th><th class="text-end" id="total">0.00</th><th></th></tr>
+                    </tfoot>
+                </table>
+
+                <button type="button" id="btnGuardar" class="btn btn-naranja"><i class="bi bi-check-lg"></i> Registrar nota</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/movimiento.js" asp-append-version="true"></script>
+}

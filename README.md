@@ -85,6 +85,6 @@ BaseDeDatos/              Script de creación de la base de datos
 
 ## Autor
 
-**Miguel Ruiz** – [GitHub](https://github.com/MiguelRuiz9/)
+**Miguel Angel Ruiz Moncada** – [GitHub](https://github.com/MiguelRuiz9)
 
 Desarrollado con apoyo de herramientas de IA como asistente de programación.
